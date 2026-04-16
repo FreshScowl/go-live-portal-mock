@@ -1,0 +1,2220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Go-Live Portal — Mockup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --navy: #042838;
+      --blue: #1E9DB8;
+      --light: #f0f7fa;
+      --white: #ffffff;
+      --text: #1a2e38;
+      --muted: #6b8a96;
+      --border: #d0e4ea;
+      --success: #16a34a;
+      --warn: #d97706;
+      --surface: #f8fbfc;
+      --topbar-h: 60px;
+      --sidebar-w: 220px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", system-ui, sans-serif;
+      font-weight: 400;
+      color: var(--text);
+      background: var(--light);
+      min-height: 100%;
+    }
+
+    .mono {
+      font-family: "DM Mono", ui-monospace, monospace;
+      font-size: 0.78rem;
+    }
+
+    /* Top bar */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: var(--topbar-h);
+      background: var(--navy);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 200;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 180px;
+    }
+
+    .logo-square {
+      width: 28px;
+      height: 28px;
+      background: var(--blue);
+      border-radius: 6px;
+      flex-shrink: 0;
+    }
+
+    .wordmark {
+      color: var(--white);
+      font-weight: 600;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+    }
+
+    .tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    .tab {
+      background: transparent;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: rgba(255, 255, 255, 0.85);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.875rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, color 0.15s;
+    }
+
+    .tab:hover {
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+
+    .tab.active {
+      background: rgba(30, 157, 184, 0.25);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .topbar-right {
+      min-width: 180px;
+      display: flex;
+      justify-content: flex-end;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .avatar[data-view="gle"] {
+      display: none;
+    }
+
+    body[data-active-view="gle"] .avatar[data-view="customer"] {
+      display: none;
+    }
+
+    body[data-active-view="gle"] .avatar[data-view="gle"] {
+      display: flex;
+    }
+
+    body[data-active-view="arch"] .avatar[data-view="customer"],
+    body[data-active-view="arch"] .avatar[data-view="gle"] {
+      display: none;
+    }
+
+    body[data-active-view="arch"] .avatar[data-view="arch"] {
+      display: flex;
+    }
+
+    .avatar[data-view="arch"] {
+      display: none;
+      background: var(--muted);
+    }
+
+    @keyframes viewFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Views */
+    .view-layer {
+      padding-top: var(--topbar-h);
+      min-height: 100vh;
+    }
+
+    .view {
+      display: none;
+    }
+
+    /* Must not set display on inactive views — .layout-* would override display:none */
+    .view.active {
+      animation: viewFadeIn 0.2s ease forwards;
+    }
+
+    .view.active.view-arch {
+      display: block;
+    }
+
+    .view.active.layout-customer {
+      display: flex;
+    }
+
+    .view.active.layout-gle {
+      display: flex;
+    }
+
+    /* Customer layout */
+    .layout-customer {
+      min-height: calc(100vh - var(--topbar-h));
+    }
+
+    .sidebar-cust {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--topbar-h));
+      background: var(--white);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      z-index: 150;
+      padding: 20px 16px;
+    }
+
+    .company-block {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .company-block .icon {
+      font-size: 1.1rem;
+    }
+
+    .company-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--navy);
+      line-height: 1.25;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      flex: 1;
+    }
+
+    .nav-list li {
+      margin-bottom: 4px;
+    }
+
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 0.875rem;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.15s;
+    }
+
+    .nav-item:hover {
+      background: var(--surface);
+    }
+
+    .nav-item.active {
+      background: rgba(30, 157, 184, 0.12);
+      color: var(--navy);
+      font-weight: 500;
+    }
+
+    .nav-item .ni-icon {
+      width: 20px;
+      text-align: center;
+      opacity: 0.85;
+    }
+
+    .online-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+    }
+
+    .gle-card {
+      margin-top: auto;
+      padding: 14px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .gle-card-top {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .gle-av {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .gle-meta .nm {
+      font-weight: 600;
+      font-size: 0.875rem;
+      color: var(--navy);
+    }
+
+    .gle-meta .rl {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .btn-teal {
+      width: 100%;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--blue);
+      color: var(--white);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: filter 0.15s;
+    }
+
+    .btn-teal:hover {
+      filter: brightness(1.05);
+    }
+
+    .main-cust {
+      margin-left: var(--sidebar-w);
+      flex: 1;
+      padding: 28px 32px 48px;
+      max-width: calc(100% - var(--sidebar-w));
+    }
+
+    .welcome {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px 32px;
+      margin-bottom: 28px;
+    }
+
+    .welcome h1 {
+      margin: 0 0 8px;
+      font-size: 1.75rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .welcome .sub {
+      margin: 0 0 16px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 560px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      background: rgba(22, 163, 74, 0.1);
+      color: var(--success);
+      border: 1px solid rgba(22, 163, 74, 0.25);
+    }
+
+    .pill .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .pill.blue {
+      background: rgba(30, 157, 184, 0.1);
+      color: var(--blue);
+      border-color: rgba(30, 157, 184, 0.25);
+    }
+
+    .pill.blue .dot {
+      background: var(--blue);
+    }
+
+    .section {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 28px;
+      margin-bottom: 24px;
+    }
+
+    .section h2 {
+      margin: 0 0 18px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .path-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .path-card {
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 16px;
+      cursor: pointer;
+      background: var(--surface);
+      transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+      position: relative;
+      text-align: left;
+      font-family: inherit;
+    }
+
+    .path-card:hover {
+      border-color: rgba(30, 157, 184, 0.45);
+      box-shadow: 0 4px 12px rgba(4, 40, 56, 0.06);
+    }
+
+    .path-card.selected {
+      border-color: var(--blue);
+      background: var(--white);
+      box-shadow: 0 0 0 1px var(--blue);
+    }
+
+    .path-card .title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--navy);
+      padding-right: 28px;
+    }
+
+    .path-card .check {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      color: transparent;
+      transition: all 0.15s;
+    }
+
+    .path-card.selected .check {
+      background: var(--blue);
+      border-color: var(--blue);
+      color: var(--white);
+    }
+
+    .path-hint {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .progress-bar-wrap {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+      width: 40%;
+      transition: width 0.35s ease;
+    }
+
+    .steps {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .step {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 14px 12px;
+      border-radius: 8px;
+      margin-bottom: 6px;
+      cursor: pointer;
+      transition: background 0.15s;
+      position: relative;
+    }
+
+    .step:hover {
+      background: var(--surface);
+    }
+
+    .step-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .step.complete .step-icon {
+      background: rgba(22, 163, 74, 0.12);
+      color: var(--success);
+    }
+
+    .step.inprogress .step-icon {
+      background: rgba(30, 157, 184, 0.15);
+      color: var(--blue);
+    }
+
+    .step.pending .step-icon {
+      background: var(--surface);
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      animation: pulse 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .step-body .st-title {
+      font-weight: 500;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .step.complete .st-title { color: var(--navy); }
+
+    .step-popover {
+      position: absolute;
+      left: 48px;
+      top: 100%;
+      margin-top: 6px;
+      background: var(--navy);
+      color: var(--white);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      max-width: 280px;
+      z-index: 50;
+      box-shadow: 0 8px 24px rgba(4, 40, 56, 0.18);
+      display: none;
+    }
+
+    .step-popover.visible {
+      display: block;
+    }
+
+    .step-popover::before {
+      content: "";
+      position: absolute;
+      top: -6px;
+      left: 20px;
+      border: 6px solid transparent;
+      border-bottom-color: var(--navy);
+    }
+
+    .quick-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    .quick-card {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px;
+      background: var(--surface);
+      text-decoration: none;
+      color: inherit;
+      display: block;
+      transition: border-color 0.15s, box-shadow 0.15s;
+      cursor: pointer;
+    }
+
+    .quick-card:hover {
+      border-color: var(--blue);
+      box-shadow: 0 4px 14px rgba(4, 40, 56, 0.06);
+    }
+
+    .quick-card .qc-icon {
+      font-size: 1.25rem;
+      margin-bottom: 10px;
+    }
+
+    .quick-card .qc-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    /* GLE layout */
+    .layout-gle {
+      min-height: calc(100vh - var(--topbar-h));
+    }
+
+    .sidebar-gle {
+      position: fixed;
+      top: var(--topbar-h);
+      left: 0;
+      width: var(--sidebar-w);
+      height: calc(100vh - var(--topbar-h));
+      background: var(--navy);
+      color: var(--white);
+      z-index: 150;
+      padding: 22px 16px;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .gle-profile .nm {
+      font-weight: 600;
+      font-size: 1rem;
+    }
+
+    .gle-profile .sub {
+      font-size: 0.8rem;
+      opacity: 0.75;
+      margin-top: 4px;
+    }
+
+    .sidebar-gle .nav-list {
+      margin-top: 24px;
+    }
+
+    .sidebar-gle .nav-item {
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .sidebar-gle .nav-item:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .sidebar-gle .nav-item.active {
+      background: rgba(30, 157, 184, 0.25);
+      color: var(--white);
+    }
+
+    .main-gle {
+      margin-left: var(--sidebar-w);
+      padding: 28px 32px 48px;
+      flex: 1;
+      max-width: calc(100% - var(--sidebar-w));
+    }
+
+    .gle-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .gle-header h1 {
+      margin: 0 0 6px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .gle-header .sub {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .btn-provision {
+      padding: 10px 18px;
+      border-radius: 8px;
+      border: none;
+      background: var(--blue);
+      color: var(--white);
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.875rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: filter 0.15s;
+    }
+
+    .btn-provision:hover {
+      filter: brightness(1.05);
+    }
+
+    .table-wrap {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--white);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    th {
+      text-align: left;
+      padding: 14px 16px;
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 500;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      border-bottom: 1px solid var(--border);
+    }
+
+    td {
+      padding: 16px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tbl-mini-bar {
+      width: 100px;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .tbl-mini-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--blue);
+      border-radius: 999px;
+    }
+
+    .btn-view {
+      padding: 6px 14px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      color: var(--navy);
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .btn-view:hover {
+      border-color: var(--blue);
+      background: rgba(30, 157, 184, 0.06);
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .stat-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+
+    .stat-card .val {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .stat-card .lbl {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .activity-list li {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.875rem;
+    }
+
+    .activity-list li:last-child {
+      border-bottom: none;
+    }
+
+    .activity-list .ts {
+      color: var(--muted);
+      font-size: 0.8rem;
+      white-space: nowrap;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 40, 56, 0.45);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 440px;
+      padding: 28px;
+      box-shadow: 0 24px 48px rgba(4, 40, 56, 0.2);
+    }
+
+    .modal h3 {
+      margin: 0 0 18px;
+      font-size: 1.15rem;
+      color: var(--navy);
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      outline: 2px solid rgba(30, 157, 184, 0.35);
+      border-color: var(--blue);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    .btn-ghost {
+      padding: 10px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--white);
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Customer chat slide-in */
+    .chat-backdrop {
+      position: fixed;
+      inset: 0;
+      top: var(--topbar-h);
+      background: rgba(4, 40, 56, 0.18);
+      z-index: 175;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.2s ease, visibility 0.2s;
+    }
+
+    .chat-backdrop.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .chat-panel {
+      position: fixed;
+      top: var(--topbar-h);
+      right: 0;
+      width: min(400px, 100vw - 24px);
+      height: calc(100vh - var(--topbar-h));
+      background: var(--white);
+      border-left: 1px solid var(--border);
+      box-shadow: -12px 0 40px rgba(4, 40, 56, 0.12);
+      z-index: 180;
+      display: flex;
+      flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.28s ease;
+    }
+
+    .chat-panel.open {
+      transform: translateX(0);
+    }
+
+    .chat-panel-header {
+      flex-shrink: 0;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--surface);
+    }
+
+    .chat-panel-title {
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--navy);
+      line-height: 1.35;
+    }
+
+    .chat-panel-sub {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .chat-online-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+      flex-shrink: 0;
+    }
+
+    .chat-online-label {
+      font-weight: 500;
+      color: var(--success);
+    }
+
+    .chat-close {
+      width: 36px;
+      height: 36px;
+      border: none;
+      border-radius: 8px;
+      background: var(--white);
+      color: var(--muted);
+      font-size: 1.35rem;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .chat-close:hover {
+      background: var(--border);
+      color: var(--navy);
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      background: var(--light);
+    }
+
+    .chat-bubble {
+      max-width: 88%;
+      padding: 10px 14px;
+      border-radius: 12px;
+      font-size: 0.875rem;
+      line-height: 1.45;
+    }
+
+    .chat-bubble.them {
+      align-self: flex-start;
+      background: var(--white);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-bottom-left-radius: 4px;
+    }
+
+    .chat-bubble.me {
+      align-self: flex-end;
+      background: var(--blue);
+      color: var(--white);
+      border-bottom-right-radius: 4px;
+    }
+
+    .chat-meta {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      padding: 0 4px;
+    }
+
+    .chat-meta.them {
+      align-self: flex-start;
+    }
+
+    .chat-meta.me {
+      align-self: flex-end;
+      text-align: right;
+    }
+
+    .chat-compose {
+      flex-shrink: 0;
+      padding: 14px 16px 18px;
+      border-top: 1px solid var(--border);
+      background: var(--white);
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .chat-compose input {
+      flex: 1;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.875rem;
+    }
+
+    .chat-compose input:focus {
+      outline: 2px solid rgba(30, 157, 184, 0.3);
+      border-color: var(--blue);
+    }
+
+    .chat-send {
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--blue);
+      color: var(--white);
+      font-family: inherit;
+      font-weight: 500;
+      font-size: 0.85rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .chat-send:hover {
+      filter: brightness(1.05);
+    }
+
+    /* Architecture */
+    .view-arch {
+      padding: 32px 24px 48px;
+    }
+
+    .arch-title-block {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .arch-title-block h1 {
+      margin: 0 0 8px;
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .arch-title-block p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .diagram-wrap {
+      position: relative;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 32px 24px 40px;
+      min-height: 720px;
+      overflow: hidden;
+    }
+
+    #arch-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #arch-svg path {
+      fill: none;
+      stroke: var(--muted);
+      stroke-width: 1.5;
+    }
+
+    #arch-svg path.dashed {
+      stroke-dasharray: 6 4;
+    }
+
+    #arch-svg path.teal-stroke {
+      stroke: var(--blue);
+    }
+
+    #arch-svg path.navy-stroke {
+      stroke: var(--navy);
+    }
+
+    #arch-svg text {
+      font-family: "Poppins", sans-serif;
+      font-size: 10px;
+      fill: var(--muted);
+    }
+
+    .arch-tiers {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .tier {
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      gap: 24px;
+      flex-wrap: wrap;
+    }
+
+    .arch-node {
+      background: var(--white);
+      border-radius: 10px;
+      padding: 14px 18px;
+      min-width: 140px;
+      max-width: 220px;
+      text-align: center;
+      box-shadow: 0 2px 8px rgba(4, 40, 56, 0.06);
+    }
+
+    .arch-node .an-icon {
+      font-size: 1.1rem;
+      margin-bottom: 6px;
+    }
+
+    .arch-node .an-title {
+      font-weight: 600;
+      font-size: 0.85rem;
+      color: var(--navy);
+    }
+
+    .arch-node .an-sub {
+      font-size: 0.7rem;
+      color: var(--muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    .arch-node.teal-outline {
+      border: 2px solid var(--blue);
+      background: var(--surface);
+    }
+
+    .arch-node.navy-outline {
+      border: 2px solid var(--navy);
+    }
+
+    .arch-node.grey-outline {
+      border: 2px solid #c5d5dc;
+      background: var(--surface);
+    }
+
+    .arch-node.fill-teal {
+      background: var(--blue);
+      border: none;
+    }
+
+    .arch-node.fill-teal .an-title,
+    .arch-node.fill-teal .an-sub {
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    .arch-node.fill-navy {
+      background: var(--navy);
+      border: none;
+    }
+
+    .arch-node.fill-navy .an-title,
+    .arch-node.fill-navy .an-sub {
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    .arch-node.azure-box {
+      border: 1px dashed var(--blue);
+      background: rgba(240, 247, 250, 0.85);
+    }
+
+    .arch-node.azure-box .an-title {
+      color: var(--blue);
+    }
+
+    .arch-node.dash-grey {
+      border: 2px dashed #9eb4bd;
+      background: #fafcfd;
+    }
+
+    .arch-node.dash-grey .an-title {
+      color: var(--muted);
+    }
+
+    .azure-region {
+      border: 2px dashed rgba(30, 157, 184, 0.55);
+      border-radius: 14px;
+      padding: 20px 18px 24px;
+      background: rgba(240, 247, 250, 0.5);
+      width: 100%;
+      max-width: 920px;
+      margin: 0 auto;
+      position: relative;
+    }
+
+    .azure-label {
+      position: absolute;
+      top: -11px;
+      left: 20px;
+      background: var(--white);
+      padding: 0 10px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--blue);
+      letter-spacing: 0.06em;
+    }
+
+    .azure-inner {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+    }
+
+    .tier-split {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      align-items: flex-start;
+      width: 100%;
+    }
+
+    .stream-outside {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stream-note {
+      font-size: 0.7rem;
+      color: var(--muted);
+      max-width: 160px;
+      text-align: center;
+    }
+
+    .legend {
+      margin-top: 28px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 16px 24px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .lg-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+    }
+
+    .lg-teal { background: var(--blue); }
+    .lg-navy { background: var(--navy); }
+    .lg-grey { background: #9eb4bd; }
+    .lg-dash {
+      border: 2px dashed #9eb4bd;
+      background: transparent;
+      width: 16px;
+      height: 14px;
+    }
+
+    @media (max-width: 1279px) {
+      .tabs .tab {
+        padding: 8px 10px;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+<body data-active-view="customer">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-square" aria-hidden="true"></div>
+      <span class="wordmark">Go-Live Portal</span>
+    </div>
+    <nav class="tabs" aria-label="Primary">
+      <button type="button" class="tab active" data-view="customer">Customer view</button>
+      <button type="button" class="tab" data-view="gle">GLE view</button>
+      <button type="button" class="tab" data-view="arch">Architecture</button>
+    </nav>
+    <div class="topbar-right">
+      <div class="avatar" data-view="customer" title="Acme Technologies">AT</div>
+      <div class="avatar" data-view="gle" title="Luke Shand">LS</div>
+      <div class="avatar" data-view="arch" title="Presentation">GL</div>
+    </div>
+  </header>
+
+  <div class="view-layer">
+    <div id="view-customer" class="view active layout-customer">
+      <aside class="sidebar-cust">
+        <div class="company-block">
+          <span class="icon" aria-hidden="true">🏢</span>
+          <div class="company-name" id="cust-company-sidebar">Acme Technologies</div>
+        </div>
+        <ul class="nav-list" id="nav-cust">
+          <li><button type="button" class="nav-item active" data-nav="onb"><span class="ni-icon">📋</span> Onboarding</button></li>
+          <li><button type="button" class="nav-item" data-nav="doc"><span class="ni-icon">📚</span> Documentation</button></li>
+          <li><button type="button" class="nav-item" data-nav="sched"><span class="ni-icon">📅</span> Schedule a call</button></li>
+          <li>
+            <button type="button" class="nav-item" data-nav="chat">
+              <span class="online-wrap">
+                <span class="ni-icon">💬</span> Support chat
+                <span class="online-dot" aria-label="Online"></span>
+              </span>
+            </button>
+          </li>
+        </ul>
+        <div class="gle-card">
+          <div class="gle-card-top">
+            <div class="gle-av">LS</div>
+            <div class="gle-meta">
+              <div class="nm">Luke Shand</div>
+              <div class="rl">Go-Live Engineer</div>
+            </div>
+          </div>
+          <button type="button" class="btn-teal">Book a call</button>
+        </div>
+      </aside>
+      <main class="main-cust">
+        <section class="welcome">
+          <h1 id="cust-welcome-title">Welcome, Acme Technologies</h1>
+          <p class="sub">Your Nerdio onboarding is underway. Here's where things stand.</p>
+          <div id="cust-status-pill" class="pill"><span class="dot" aria-hidden="true"></span> Active onboarding</div>
+        </section>
+
+        <section class="section">
+          <h2>Your configuration path</h2>
+          <div class="path-grid" id="path-grid">
+            <button type="button" class="path-card selected" data-path="avd-ad">
+              <span class="check" aria-hidden="true">✓</span>
+              <div class="title">AVD + Active Directory</div>
+            </button>
+            <button type="button" class="path-card" data-path="avd-entra">
+              <span class="check" aria-hidden="true">✓</span>
+              <div class="title">AVD + Entra ID</div>
+            </button>
+            <button type="button" class="path-card" data-path="avd-eds">
+              <span class="check" aria-hidden="true">✓</span>
+              <div class="title">AVD + Entra Domain Services</div>
+            </button>
+            <button type="button" class="path-card" data-path="modern">
+              <span class="check" aria-hidden="true">✓</span>
+              <div class="title">Modern Work</div>
+            </button>
+          </div>
+          <p class="path-hint">Your path was assigned by your Go-Live Engineer. Contact Luke to change it.</p>
+        </section>
+
+        <section class="section">
+          <h2>Onboarding progress</h2>
+          <div class="progress-bar-wrap">
+            <div class="progress-bar-fill" id="cust-progress-fill"></div>
+          </div>
+          <ul class="steps" id="cust-steps">
+            <li class="step complete" data-step="0" tabindex="0">
+              <div class="step-icon" aria-hidden="true">✓</div>
+              <div class="step-body">
+                <div class="st-title">Welcome &amp; kickoff call</div>
+                <div class="step-popover" data-pop>Your kickoff aligned stakeholders on goals, timeline, and responsibilities for the rollout.</div>
+              </div>
+            </li>
+            <li class="step complete" data-step="1" tabindex="0">
+              <div class="step-icon" aria-hidden="true">✓</div>
+              <div class="step-body">
+                <div class="st-title">Environment discovery</div>
+                <div class="step-popover" data-pop>We documented your existing identity, networking, and image requirements for Nerdio.</div>
+              </div>
+            </li>
+            <li class="step inprogress" data-step="2" tabindex="0">
+              <div class="step-icon" aria-hidden="true"><span class="pulse-dot"></span></div>
+              <div class="step-body">
+                <div class="st-title">AVD deployment</div>
+                <div class="step-popover" data-pop>Hosts, images, and core AVD configuration are being deployed and validated in your subscription.</div>
+              </div>
+            </li>
+            <li class="step pending" data-step="3" tabindex="0">
+              <div class="step-icon" aria-hidden="true">○</div>
+              <div class="step-body">
+                <div class="st-title">User migration</div>
+                <div class="step-popover" data-pop>Users and groups are staged for cutover once the environment passes validation checkpoints.</div>
+              </div>
+            </li>
+            <li class="step pending" data-step="4" tabindex="0">
+              <div class="step-icon" aria-hidden="true">○</div>
+              <div class="step-body">
+                <div class="st-title">Hypercare &amp; sign-off</div>
+                <div class="step-popover" data-pop>Post go-live support window and formal sign-off once success criteria are met.</div>
+              </div>
+            </li>
+          </ul>
+        </section>
+
+        <section class="section">
+          <h2>Quick actions</h2>
+          <div class="quick-row">
+            <a class="quick-card" href="#" onclick="return false;">
+              <div class="qc-icon" aria-hidden="true">📆</div>
+              <div class="qc-title">Book a session</div>
+            </a>
+            <a class="quick-card" href="#" onclick="return false;">
+              <div class="qc-icon" aria-hidden="true">📄</div>
+              <div class="qc-title">View documentation</div>
+            </a>
+            <a class="quick-card" href="#" id="quick-message-luke" onclick="return false;">
+              <div class="qc-icon" aria-hidden="true">💬</div>
+              <div class="qc-title">Message Luke</div>
+            </a>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="view-gle" class="view layout-gle">
+      <aside class="sidebar-gle">
+        <div class="gle-profile">
+          <div class="nm">Luke Shand</div>
+          <div class="sub">Go-Live Engineer</div>
+        </div>
+        <ul class="nav-list" id="nav-gle">
+          <li><button type="button" class="nav-item active" data-nav="cust">My customers</button></li>
+          <li><button type="button" class="nav-item" data-nav="content">Content manager</button></li>
+          <li><button type="button" class="nav-item" data-nav="rep">Reports</button></li>
+          <li><button type="button" class="nav-item" data-nav="adm">Administration</button></li>
+        </ul>
+      </aside>
+      <main class="main-gle">
+        <div class="gle-header">
+          <div>
+            <h1>My active customers</h1>
+            <p class="sub">3 active onboardings</p>
+          </div>
+          <button type="button" class="btn-provision" id="btn-provision">+ Provision new customer</button>
+        </div>
+
+        <section class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Customer</th>
+                <th>Path</th>
+                <th>Progress</th>
+                <th>Status</th>
+                <th>Last activity</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Acme Technologies</td>
+                <td>AVD + Active Directory</td>
+                <td><div class="tbl-mini-bar"><span style="width:40%"></span></div></td>
+                <td><span class="pill" style="margin:0"><span class="dot"></span> Active</span></td>
+                <td>2 hours ago</td>
+                <td><button type="button" class="btn-view" data-customer="acme">View</button></td>
+              </tr>
+              <tr>
+                <td>Brightside MSP</td>
+                <td>Modern Work</td>
+                <td><div class="tbl-mini-bar"><span style="width:75%"></span></div></td>
+                <td><span class="pill" style="margin:0"><span class="dot"></span> Active</span></td>
+                <td>Yesterday</td>
+                <td><button type="button" class="btn-view" data-customer="brightside">View</button></td>
+              </tr>
+              <tr>
+                <td>Contoso IT</td>
+                <td>AVD + Entra ID</td>
+                <td><div class="tbl-mini-bar"><span style="width:10%"></span></div></td>
+                <td><span class="pill blue" style="margin:0"><span class="dot"></span> Just started</span></td>
+                <td>3 days ago</td>
+                <td><button type="button" class="btn-view" data-customer="contoso">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="val">3</div>
+            <div class="lbl">Active customers</div>
+          </div>
+          <div class="stat-card">
+            <div class="val">42%</div>
+            <div class="lbl">Avg progress</div>
+          </div>
+          <div class="stat-card">
+            <div class="val">7</div>
+            <div class="lbl">Sessions this week</div>
+          </div>
+        </div>
+
+        <section class="section" style="margin-top:24px">
+          <h2>Recent activity</h2>
+          <ul class="activity-list">
+            <li><span>Acme Technologies sent a message in support chat</span><span class="ts">2 hours ago</span></li>
+            <li><span>Brightside MSP completed step: User migration</span><span class="ts">Yesterday</span></li>
+            <li><span>You booked a session with Contoso IT</span><span class="ts">2 days ago</span></li>
+            <li><span>Contoso IT accepted their portal invitation</span><span class="ts">3 days ago</span></li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <div id="view-arch" class="view view-arch">
+      <div class="arch-title-block">
+        <h1>Go-Live Portal — system architecture</h1>
+        <p>How the Utility Belt, Go-Live Portal, and Azure services connect</p>
+      </div>
+      <div class="diagram-wrap" id="diagram-wrap">
+        <svg id="arch-svg" xmlns="http://www.w3.org/2000/svg"></svg>
+        <div class="arch-tiers">
+          <div class="tier" id="tier-users">
+            <div class="arch-node teal-outline" data-arch="msp" id="node-msp">
+              <div class="an-icon">🏢</div>
+              <div class="an-title">MSP customer</div>
+            </div>
+            <div class="arch-node navy-outline" data-arch="gle" id="node-arch-gle">
+              <div class="an-icon">🛠️</div>
+              <div class="an-title">Go-Live Engineer</div>
+            </div>
+            <div class="arch-node grey-outline" data-arch="admin" id="node-admin">
+              <div class="an-icon">🔑</div>
+              <div class="an-title">Nerdio admin</div>
+            </div>
+          </div>
+
+          <div class="tier" id="tier-apps">
+            <div class="arch-node fill-teal" data-arch="portal" id="node-portal">
+              <div class="an-icon">🌐</div>
+              <div class="an-title">Go-Live Portal</div>
+              <div class="an-sub mono">Customer-facing · React + Hono</div>
+            </div>
+            <div class="arch-node fill-navy" data-arch="belt" id="node-belt">
+              <div class="an-icon">🧰</div>
+              <div class="an-title">GLE Utility Belt</div>
+              <div class="an-sub mono">Internal · React + Hono</div>
+            </div>
+          </div>
+
+          <div class="tier-split">
+            <div class="azure-region" id="azure-region">
+              <span class="azure-label">AZURE</span>
+              <div class="azure-inner">
+                <div class="arch-node azure-box" data-arch="appsvc" id="node-appsvc">
+                  <div class="an-icon">☁️</div>
+                  <div class="an-title">Azure App Service</div>
+                  <div class="an-sub mono">Portal · Utility Belt</div>
+                </div>
+                <div class="arch-node azure-box" data-arch="blob" id="node-blob">
+                  <div class="an-icon">📦</div>
+                  <div class="an-title">Azure Blob Storage</div>
+                </div>
+                <div class="arch-node azure-box" data-arch="acs" id="node-acs">
+                  <div class="an-icon">📞</div>
+                  <div class="an-title">Azure Communication Services</div>
+                </div>
+                <div class="arch-node azure-box" data-arch="entra" id="node-entra">
+                  <div class="an-icon">🪪</div>
+                  <div class="an-title">Entra ID</div>
+                  <div class="an-sub">Nerdio University tenant</div>
+                </div>
+              </div>
+            </div>
+            <div class="stream-outside">
+              <div class="arch-node grey-outline" data-arch="stream" id="node-stream">
+                <div class="an-icon">💬</div>
+                <div class="an-title">Stream Chat</div>
+              </div>
+              <span class="stream-note">Third-party · outside Azure boundary</span>
+            </div>
+          </div>
+
+          <div class="tier" id="tier-ext">
+            <div class="arch-node dash-grey" data-arch="teams" id="node-teams">
+              <div class="an-icon">👥</div>
+              <div class="an-title">Microsoft Teams</div>
+              <div class="an-sub">Legacy / transitional</div>
+            </div>
+            <div class="arch-node grey-outline" data-arch="graph" id="node-graph">
+              <div class="an-icon">📊</div>
+              <div class="an-title">Microsoft Graph API</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="lg-swatch lg-teal"></i> Teal = Go-Live Portal</span>
+        <span><i class="lg-swatch lg-navy"></i> Navy = GLE Utility Belt</span>
+        <span><i class="lg-swatch lg-grey"></i> Grey = External / legacy</span>
+        <span><i class="lg-swatch lg-dash"></i> Dashed border = transitional</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chat-backdrop" id="chat-backdrop" aria-hidden="true"></div>
+  <aside class="chat-panel" id="chat-panel" aria-hidden="true" aria-label="Support chat with Luke Shand">
+    <div class="chat-panel-header">
+      <div>
+        <div class="chat-panel-title">Luke Shand — Go-Live Engineer</div>
+        <div class="chat-panel-sub">
+          <span class="chat-online-dot" aria-hidden="true"></span>
+          <span class="chat-online-label">Online</span>
+        </div>
+      </div>
+      <button type="button" class="chat-close" id="chat-close" aria-label="Close chat">×</button>
+    </div>
+    <div class="chat-messages" id="chat-messages">
+      <div class="chat-bubble me">Hi Luke — quick question on the AVD image prep checklist.</div>
+      <div class="chat-meta me">You · 10:42 AM</div>
+      <div class="chat-bubble them">Absolutely. Finish the sysprep step first, then upload to the gallery — I’ll validate on my side once it lands.</div>
+      <div class="chat-meta them">Luke · 10:44 AM</div>
+      <div class="chat-bubble me">Sounds good — we’ll have it uploaded by EOD.</div>
+      <div class="chat-meta me">You · 10:46 AM</div>
+    </div>
+    <div class="chat-compose">
+      <input type="text" id="chat-input" placeholder="Type a message…" autocomplete="off" />
+      <button type="button" class="chat-send" id="chat-send">Send</button>
+    </div>
+  </aside>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h3 id="modal-title">Provision new customer</h3>
+      <div class="field">
+        <label for="f-company">Company name</label>
+        <input id="f-company" type="text" placeholder="e.g. Northwind LLC" />
+      </div>
+      <div class="field">
+        <label for="f-email">Primary contact email</label>
+        <input id="f-email" type="email" placeholder="name@company.com" />
+      </div>
+      <div class="field">
+        <label for="f-path">Onboarding path</label>
+        <select id="f-path">
+          <option>AVD + Active Directory</option>
+          <option>AVD + Entra ID</option>
+          <option>AVD + Entra Domain Services</option>
+          <option>Modern Work</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="f-gle">Assign GLE</label>
+        <input id="f-gle" type="text" value="Luke Shand" readonly />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-ghost" id="modal-cancel">Cancel</button>
+        <button type="button" class="btn-teal" id="modal-send" style="width:auto">Send invitation</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+(function () {
+  var body = document.body;
+  var tabs = document.querySelectorAll(".tab");
+  var views = {
+    customer: document.getElementById("view-customer"),
+    gle: document.getElementById("view-gle"),
+    arch: document.getElementById("view-arch")
+  };
+
+  function closeChat() {
+    var panel = document.getElementById("chat-panel");
+    var bd = document.getElementById("chat-backdrop");
+    if (panel) {
+      panel.classList.remove("open");
+      panel.setAttribute("aria-hidden", "true");
+    }
+    if (bd) {
+      bd.classList.remove("visible");
+      bd.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function openChat() {
+    if (body.getAttribute("data-active-view") !== "customer") {
+      setView("customer");
+    }
+    var chatNav = document.querySelector('#nav-cust .nav-item[data-nav="chat"]');
+    if (chatNav) {
+      document.querySelectorAll("#nav-cust .nav-item").forEach(function (b) {
+        b.classList.remove("active");
+      });
+      chatNav.classList.add("active");
+    }
+    var panel = document.getElementById("chat-panel");
+    var bd = document.getElementById("chat-backdrop");
+    if (panel) {
+      panel.classList.add("open");
+      panel.setAttribute("aria-hidden", "false");
+    }
+    if (bd) {
+      bd.classList.add("visible");
+      bd.setAttribute("aria-hidden", "false");
+    }
+    var input = document.getElementById("chat-input");
+    if (input) setTimeout(function () { input.focus(); }, 280);
+  }
+
+  function setView(name) {
+    if (name !== "customer") closeChat();
+    body.setAttribute("data-active-view", name);
+    tabs.forEach(function (t) {
+      t.classList.toggle("active", t.getAttribute("data-view") === name);
+    });
+    Object.keys(views).forEach(function (k) {
+      var el = views[k];
+      if (el) el.classList.toggle("active", k === name);
+    });
+    if (name === "arch") {
+      requestAnimationFrame(function () {
+        drawArchLines();
+      });
+    }
+  }
+
+  tabs.forEach(function (tab) {
+    tab.addEventListener("click", function () {
+      setView(tab.getAttribute("data-view"));
+    });
+  });
+
+  document.getElementById("nav-cust").addEventListener("click", function (e) {
+    var btn = e.target.closest(".nav-item");
+    if (!btn) return;
+    document.querySelectorAll("#nav-cust .nav-item").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    btn.classList.add("active");
+    if (btn.getAttribute("data-nav") === "chat") {
+      openChat();
+    }
+  });
+
+  document.getElementById("chat-close").addEventListener("click", closeChat);
+  document.getElementById("chat-backdrop").addEventListener("click", closeChat);
+
+  var quickLuke = document.getElementById("quick-message-luke");
+  if (quickLuke) {
+    quickLuke.addEventListener("click", function (e) {
+      e.preventDefault();
+      openChat();
+    });
+  }
+
+  function sendChatMessage() {
+    var input = document.getElementById("chat-input");
+    var box = document.getElementById("chat-messages");
+    if (!input || !box || !input.value.trim()) return;
+    var text = input.value.trim();
+    var bubble = document.createElement("div");
+    bubble.className = "chat-bubble me";
+    bubble.textContent = text;
+    var meta = document.createElement("div");
+    meta.className = "chat-meta me";
+    meta.textContent = "You · Just now";
+    box.appendChild(bubble);
+    box.appendChild(meta);
+    input.value = "";
+    box.scrollTop = box.scrollHeight;
+  }
+
+  document.getElementById("chat-send").addEventListener("click", sendChatMessage);
+  document.getElementById("chat-input").addEventListener("keydown", function (e) {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      sendChatMessage();
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") {
+      var panel = document.getElementById("chat-panel");
+      if (panel && panel.classList.contains("open")) closeChat();
+    }
+  });
+
+  document.getElementById("nav-gle").addEventListener("click", function (e) {
+    var btn = e.target.closest(".nav-item");
+    if (!btn) return;
+    document.querySelectorAll("#nav-gle .nav-item").forEach(function (b) {
+      b.classList.remove("active");
+    });
+    btn.classList.add("active");
+  });
+
+  var pathGrid = document.getElementById("path-grid");
+  pathGrid.addEventListener("click", function (e) {
+    var card = e.target.closest(".path-card");
+    if (!card) return;
+    pathGrid.querySelectorAll(".path-card").forEach(function (c) {
+      c.classList.remove("selected");
+    });
+    card.classList.add("selected");
+  });
+
+  var openPopover = null;
+  document.getElementById("cust-steps").addEventListener("click", function (e) {
+    var step = e.target.closest(".step");
+    if (!step) return;
+    var st = step.classList;
+    if (!st.contains("complete") && !st.contains("inprogress")) return;
+    var pop = step.querySelector(".step-popover");
+    if (openPopover && openPopover !== pop) {
+      openPopover.classList.remove("visible");
+    }
+    pop.classList.toggle("visible");
+    openPopover = pop.classList.contains("visible") ? pop : null;
+  });
+
+  document.addEventListener("click", function (e) {
+    if (!e.target.closest(".step")) {
+      document.querySelectorAll(".step-popover.visible").forEach(function (p) {
+        p.classList.remove("visible");
+      });
+      openPopover = null;
+    }
+  });
+
+  var defaultStepTitles = [
+    "Welcome & kickoff call",
+    "Environment discovery",
+    "AVD deployment",
+    "User migration",
+    "Hypercare & sign-off"
+  ];
+
+  var customers = {
+    acme: {
+      name: "Acme Technologies",
+      path: "avd-ad",
+      progress: 40,
+      statusHtml: '<span class="dot" aria-hidden="true"></span> Active onboarding',
+      statusClass: "pill",
+      steps: ["complete", "complete", "inprogress", "pending", "pending"],
+      stepTitles: null
+    },
+    brightside: {
+      name: "Brightside MSP",
+      path: "modern",
+      progress: 75,
+      statusHtml: '<span class="dot" aria-hidden="true"></span> Active onboarding',
+      statusClass: "pill",
+      steps: ["complete", "complete", "complete", "inprogress", "pending"],
+      stepTitles: [
+        "Welcome & kickoff call",
+        "Environment discovery",
+        "Microsoft 365 & security baseline",
+        "User migration",
+        "Hypercare & sign-off"
+      ]
+    },
+    contoso: {
+      name: "Contoso IT",
+      path: "avd-entra",
+      progress: 10,
+      statusHtml: '<span class="dot" aria-hidden="true"></span> Just started',
+      statusClass: "pill blue",
+      steps: ["inprogress", "pending", "pending", "pending", "pending"],
+      stepTitles: null
+    }
+  };
+
+  function applyCustomer(key) {
+    var c = customers[key];
+    if (!c) return;
+    document.getElementById("cust-company-sidebar").textContent = c.name;
+    document.getElementById("cust-welcome-title").textContent = "Welcome, " + c.name;
+    document.getElementById("cust-progress-fill").style.width = c.progress + "%";
+
+    var pill = document.getElementById("cust-status-pill");
+    pill.className = c.statusClass;
+    pill.innerHTML = c.statusHtml;
+
+    pathGrid.querySelectorAll(".path-card").forEach(function (card) {
+      card.classList.toggle("selected", card.getAttribute("data-path") === c.path);
+    });
+
+    var stepEls = document.querySelectorAll("#cust-steps .step");
+    var titles = c.stepTitles || defaultStepTitles;
+    c.steps.forEach(function (state, i) {
+      var el = stepEls[i];
+      el.classList.remove("complete", "inprogress", "pending");
+      el.classList.add(state);
+      var titleEl = el.querySelector(".st-title");
+      if (titleEl) titleEl.textContent = titles[i] || defaultStepTitles[i];
+      var icon = el.querySelector(".step-icon");
+      icon.innerHTML = "";
+      if (state === "complete") {
+        icon.textContent = "✓";
+      } else if (state === "inprogress") {
+        var pd = document.createElement("span");
+        pd.className = "pulse-dot";
+        icon.appendChild(pd);
+      } else {
+        icon.textContent = "○";
+      }
+    });
+  }
+
+  document.querySelectorAll(".btn-view").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var key = btn.getAttribute("data-customer");
+      applyCustomer(key);
+      setView("customer");
+    });
+  });
+
+  var modal = document.getElementById("modal-backdrop");
+  document.getElementById("btn-provision").addEventListener("click", function () {
+    modal.classList.add("open");
+  });
+  document.getElementById("modal-cancel").addEventListener("click", function () {
+    modal.classList.remove("open");
+  });
+  modal.addEventListener("click", function (e) {
+    if (e.target === modal) modal.classList.remove("open");
+  });
+  document.getElementById("modal-send").addEventListener("click", function () {
+    modal.classList.remove("open");
+  });
+
+  function elCenter(el, root) {
+    var r = root.getBoundingClientRect();
+    var e = el.getBoundingClientRect();
+    return {
+      x: e.left - r.left + e.width / 2,
+      y: e.top - r.top + e.height / 2,
+      top: e.top - r.top,
+      bottom: e.bottom - r.top,
+      left: e.left - r.left,
+      right: e.right - r.left,
+      w: e.width,
+      h: e.height
+    };
+  }
+
+  function linePath(x1, y1, x2, y2) {
+    var mid = (y1 + y2) / 2;
+    return "M " + x1 + " " + y1 + " C " + x1 + " " + mid + " " + x2 + " " + mid + " " + x2 + " " + y2;
+  }
+
+  function drawArchLines() {
+    var wrap = document.getElementById("diagram-wrap");
+    var svg = document.getElementById("arch-svg");
+    if (!wrap || !svg) return;
+    var w = wrap.clientWidth;
+    var h = wrap.clientHeight;
+    svg.setAttribute("width", w);
+    svg.setAttribute("height", h);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+
+    function get(id) {
+      return document.getElementById(id);
+    }
+
+    function anchor(el, side) {
+      var c = elCenter(el, wrap);
+      if (side === "bottom") return { x: c.x, y: c.bottom };
+      if (side === "top") return { x: c.x, y: c.top };
+      if (side === "left") return { x: c.left, y: c.y };
+      if (side === "right") return { x: c.right, y: c.y };
+      return { x: c.x, y: c.y };
+    }
+
+    function addPath(d, cls, label, lx, ly) {
+      var p = document.createElementNS("http://www.w3.org/2000/svg", "path");
+      p.setAttribute("d", d);
+      if (cls) p.setAttribute("class", cls);
+      svg.appendChild(p);
+      if (label) {
+        var t = document.createElementNS("http://www.w3.org/2000/svg", "text");
+        t.setAttribute("x", lx);
+        t.setAttribute("y", ly);
+        t.textContent = label;
+        svg.appendChild(t);
+      }
+    }
+
+    var msp = get("node-msp");
+    var gle = get("node-arch-gle");
+    var admin = get("node-admin");
+    var portal = get("node-portal");
+    var belt = get("node-belt");
+    var appsvc = get("node-appsvc");
+    var blob = get("node-blob");
+    var acs = get("node-acs");
+    var entra = get("node-entra");
+    var stream = get("node-stream");
+    var teams = get("node-teams");
+    var graph = get("node-graph");
+
+    if (!msp || !portal) return;
+
+    var a, b;
+
+    a = anchor(msp, "bottom");
+    b = anchor(portal, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "teal-stroke");
+
+    a = anchor(gle, "bottom");
+    b = anchor(portal, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(gle, "bottom");
+    b = anchor(belt, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(admin, "bottom");
+    b = anchor(belt, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "");
+
+    var ap = anchor(portal, "right");
+    var bp = anchor(belt, "left");
+    var midY = (ap.y + bp.y) / 2;
+    var dApi =
+      "M " +
+      ap.x +
+      " " +
+      ap.y +
+      " L " +
+      (ap.x + bp.x) / 2 +
+      " " +
+      midY +
+      " L " +
+      bp.x +
+      " " +
+      bp.y;
+    addPath(dApi, "teal-stroke", "API", (ap.x + bp.x) / 2, midY - 6);
+    var dBack =
+      "M " +
+      bp.x +
+      " " +
+      bp.y +
+      " L " +
+      (ap.x + bp.x) / 2 +
+      " " +
+      (midY + 14) +
+      " L " +
+      ap.x +
+      " " +
+      ap.y;
+    addPath(dBack, "navy-stroke");
+
+    a = anchor(portal, "bottom");
+    b = anchor(appsvc, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "teal-stroke");
+
+    a = anchor(belt, "bottom");
+    b = anchor(appsvc, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(belt, "bottom");
+    b = anchor(blob, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(belt, "bottom");
+    b = anchor(acs, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(belt, "bottom");
+    b = anchor(graph, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(belt, "bottom");
+    b = anchor(entra, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "navy-stroke");
+
+    a = anchor(portal, "bottom");
+    b = anchor(stream, "top");
+    var curveStream =
+      "M " +
+      a.x +
+      " " +
+      a.y +
+      " C " +
+      a.x +
+      " " +
+      (a.y + b.y) / 2 +
+      " " +
+      b.x +
+      " " +
+      (a.y + b.y) / 2 +
+      " " +
+      b.x +
+      " " +
+      b.y;
+    addPath(curveStream, "teal-stroke");
+
+    a = anchor(portal, "bottom");
+    b = anchor(entra, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "teal-stroke");
+
+    a = anchor(graph, "bottom");
+    b = anchor(teams, "top");
+    addPath(linePath(a.x, a.y, b.x, b.y), "dashed", "Legacy", a.x + 24, (a.y + b.y) / 2);
+  }
+
+  window.addEventListener("resize", function () {
+    if (body.getAttribute("data-active-view") === "arch") {
+      drawArchLines();
+    }
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(function () {
+      if (body.getAttribute("data-active-view") === "arch") drawArchLines();
+    });
+  }
+
+  applyCustomer("acme");
+})();
+  </script>
+</body>
+</html>
